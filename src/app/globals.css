@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
+/* ============ 淡紫简洁风（参考 bd-copilot）============ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f6f6fb; /* app 背景：极浅薰衣草灰 */
+  --paper-2: #ffffff; /* 卡片/面板 */
+  --paper-3: #f0f0f7; /* hover / 次级底 */
+  --ink: #26262e; /* 主文字 */
+  --ink-soft: #8a8a97; /* 次要文字 */
+  --line: #ececf3; /* 边框 */
+  --accent: #6d5de8; /* 主色：柔和紫 */
+  --accent-ink: #5646c9;
+  --accent-soft: #eceafc; /* 浅紫气泡/选中底 */
+  --accent2: #e8912a; /* 琥珀：待审阅/提醒 */
+  --accent2-soft: #fbecd6;
+  --gold: #e0a52a;
+  --ok: #37a66b;
+  --warn: #e0912a;
+  --bad: #e2574c;
+  --shadow: 0 8px 24px -12px rgba(40, 40, 70, 0.18);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper2: var(--paper-2);
+  --color-paper3: var(--paper-3);
+  --color-ink: var(--ink);
+  --color-inksoft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accentsoft: var(--accent-soft);
+  --color-accent2: var(--accent2);
+  --color-accent2soft: var(--accent2-soft);
+  --color-gold: var(--gold);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* 标题：干净的粗体无衬线（保留 font-serif/display 类名以兼容既有组件）*/
+.font-serif,
+.font-display {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.text-muted {
+  color: var(--ink-soft);
+}
+
+/* ---------- 组件 ---------- */
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(109, 93, 232, 0.8);
+}
+.btn-primary:hover {
+  background: var(--accent-ink);
+}
+.btn-ghost {
+  background: var(--paper-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn-ghost:hover {
+  background: var(--paper-3);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.chip-on {
+  background: var(--accent-soft) !important;
+  color: var(--accent-ink) !important;
+  border-color: var(--accent) !important;
+  font-weight: 600;
+}
+.chip-warm {
+  background: var(--accent2-soft) !important;
+  color: #b0691a !important;
+  border-color: var(--accent2) !important;
+}
+.reason {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+input,
+textarea,
+select {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+}
+input[type="checkbox"],
+input[type="range"] {
+  padding: 0;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-thumb {
+  background: #dcdce6;
+  border-radius: 999px;
 }

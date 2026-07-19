@@ -1,0 +1,158 @@
+// 「讲名画」AI 员工 — 数据模型
+// 对应方案 §4 核心实体 + §5 状态机
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- 用户（MVP 单人，预留多用户）----------
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  projects  Project[]
+  variants  Variant[]
+  posts     PlazaPost[]
+  notifications Notification[]
+}
+
+// ---------- 词条主体：艺术家 / 画作 ----------
+model Entry {
+  id        String   @id @default(cuid())
+  kind      String   // "artist" | "artwork"
+  name      String
+  cover     String?  // 封面图 url / emoji 占位
+  meta      Json     // 艺术家: {生卒,流派,代表作}; 画作: {创作时间,材质,尺寸,收藏馆,作者}
+  movement  String   @default("") // 流派（合集分组用）
+  category  String   @default("") // 类型：肖像/风景/静物/人物/宗教神话/历史（画作）
+  featured  Boolean  @default(false) // 精选世界名画
+  createdAt DateTime @default(now())
+
+  dimensions Dimension[]
+  projects   Project[]
+  // 画作可关联其作者(artist entry)
+  artistId   String?
+
+  @@index([kind])
+}
+
+// ---------- 学习目标维度 ----------
+model Dimension {
+  id        String   @id @default(cuid())
+  entryId   String
+  entry     Entry    @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  title     String
+  template  String   // 模板类别: 来自艺术家维度模板 / 画作维度模板
+  group     String   @default("综合") // 维度分组（用于 100+ 维度的高效分组呈现）
+  order     Int      @default(0)
+
+  variants  Variant[]
+
+  @@index([entryId])
+}
+
+// ---------- 表达变体（AI版/专家版/私人版；受众档位）----------
+model Variant {
+  id          String    @id @default(cuid())
+  dimensionId String
+  dimension   Dimension @relation(fields: [dimensionId], references: [id], onDelete: Cascade)
+  variantType String    // "ai" | "expert" | "user"
+  ownerUid    String?   // 私人版按 uid 隔离；公共变体为空
+  owner       User?     @relation(fields: [ownerUid], references: [id])
+  audience    String    // "children" | "general" | "professional"
+  content     String    // 该维度的表达文本
+  source      String?   // 来源标注（AI 补采时记录）
+  createdAt   DateTime  @default(now())
+
+  @@index([dimensionId])
+}
+
+// ---------- IP 角色 ----------
+model IP {
+  id         String  @id @default(cuid())
+  name       String
+  avatar     String  // 形象图/emoji
+  personality String // 性格/语言特征
+  tags       Json    // 性格标签 + 适配体裁
+  ttsVoice   String  // 绑定音色
+  sample     String? // 示例片段描述
+  status     String  @default("active") // "active" | "coming_soon"
+
+  projects   Project[]
+}
+
+// ---------- Project：一次内容生产 ----------
+model Project {
+  id        String   @id @default(cuid())
+  title     String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  entryId   String   // 主题词条
+  entry     Entry    @relation(fields: [entryId], references: [id])
+  stage     String   @default("draft") // 见 §5 状态机
+  ipId      String?
+  ip        IP?      @relation(fields: [ipId], references: [id])
+
+  // 各阶段产物（Json 存储，记录依赖关系用于回改失效计算）
+  config    Json?    // {platform, aspect, audience, dimensions[], weights{}}
+  creative  Json?    // {concepts[], selectedConceptId, scriptVersions[]}
+  visual    Json?    // {costumeProps, storyboard[{shot,desc,duration,solution,status}]}
+  output    Json?    // {videoUrl, bgm, ttsVoice, subtitle}
+  publish   Json?    // {visibility, reviewStatus, linkedEntryIds[]}
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tasks     Task[]
+  post      PlazaPost?
+
+  @@index([userId])
+}
+
+// ---------- 异步任务队列（补采/创意/分镜/渲染共用）----------
+model Task {
+  id        String   @id @default(cuid())
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind      String   // "enrich" | "concept" | "script" | "storyboard" | "render" | "review"
+  status    String   @default("running") // "running" | "done" | "failed"
+  label     String
+  progress  Int      @default(0)
+  result    Json?
+  createdAt DateTime @default(now())
+  doneAt    DateTime?
+}
+
+// ---------- 广场公开视频 ----------
+model PlazaPost {
+  id        String   @id @default(cuid())
+  projectId String   @unique
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  title     String
+  cover     String?
+  linkedEntryIds Json // 挂载到哪些词条
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// ---------- 通知中心 ----------
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  kind      String   // "task_done" | "render_done" | "review_result"
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

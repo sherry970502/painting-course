@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# database (local dev data, regenerated via `npm run setup`)
+prisma/dev.db
+prisma/dev.db-journal
